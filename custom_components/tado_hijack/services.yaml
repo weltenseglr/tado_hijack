@@ -226,3 +226,13 @@ set_schedule:
       default: false
       selector:
         boolean: {}
+
+set_default_manual_duration:
+  name: Set device manual duration to indefinite
+  description: Keep HomeKit and device overrides until the schedule is manually resumed.
+  fields:
+    entity_id:
+      required: true
+      selector:
+        entity:
+          multiple: true

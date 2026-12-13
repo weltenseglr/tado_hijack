@@ -144,6 +144,14 @@ class TadoHijackClient(Tado):
             raise ValueError(f"Zone {zone_id} default overlay was not an object")
         return cast(dict[str, Any], payload)
 
+    async def set_zone_default_manual(self, zone_id: int) -> None:
+        """Set the duration of changes made on a device to indefinite."""
+        await self._request(
+            f"homes/{self._home_id}/zones/{zone_id}/defaultOverlay",
+            data={"terminationCondition": {"type": "MANUAL"}},
+            method=HttpMethod.PUT,
+        )
+
     async def get_away_configuration(self, zone_id: int) -> dict[str, Any]:
         """Get the away configuration for a zone."""
         response = await self._request(

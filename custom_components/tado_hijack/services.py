@@ -244,6 +244,31 @@ async def async_setup_services(hass: HomeAssistant) -> None:  # noqa: C901
             if zone_ids:
                 await _execute_set_mode(coord, zone_ids, params)
 
+    async def handle_set_default_manual_duration(call: ServiceCall) -> None:
+        """Persist device and HomeKit overrides until manually resumed."""
+        entity_ids = call.data.get("entity_id")
+        if not entity_ids:
+            raise ServiceValidationError("At least one zone entity is required")
+        coord_map = _coord_zones_for_entities(
+            hass, entity_ids, "set_default_manual_duration"
+        )
+        requested = [entity_ids] if isinstance(entity_ids, str) else entity_ids
+        if sum(len(zone_ids) for zone_ids in coord_map.values()) != len(requested):
+            raise ServiceValidationError("Some Tado zones could not be resolved")
+        if any(coord.generation == GEN_X for coord in coord_map):
+            raise ServiceValidationError(
+                "Default overlay is only supported for Tado Classic"
+            )
+        for coord, zone_ids in coord_map.items():
+            for zone_id in zone_ids:
+                await coord.client.set_zone_default_manual(zone_id)
+                result = await coord.client.get_zone_default_overlay(zone_id)
+                if result.get("terminationCondition", {}).get("type") != "MANUAL":
+                    raise ServiceValidationError(
+                        f"Tado did not confirm MANUAL for zone {zone_id}"
+                    )
+                coord._default_termination.pop(zone_id, None)
+
     async def handle_set_mode_all(call: ServiceCall) -> None:
         """Service to set a manual overlay for all heating/AC zones (batched)."""
         _LOGGER.debug("Service call: set_mode_all_zones")
@@ -410,6 +435,9 @@ async def async_setup_services(hass: HomeAssistant) -> None:  # noqa: C901
     )
     hass.services.async_register(DOMAIN, SERVICE_BOOST_ALL_ZONES, handle_boost_all)
     hass.services.async_register(DOMAIN, SERVICE_SET_MODE, handle_set_mode)
+    hass.services.async_register(
+        DOMAIN, "set_default_manual_duration", handle_set_default_manual_duration
+    )
     hass.services.async_register(DOMAIN, SERVICE_SET_MODE_ALL, handle_set_mode_all)
     hass.services.async_register(
         DOMAIN, SERVICE_SET_WATER_HEATER_MODE, handle_set_water_heater_mode
@@ -473,6 +501,7 @@ async def async_unload_services(hass: HomeAssistant) -> None:
     hass.services.async_remove(DOMAIN, SERVICE_TURN_OFF_ALL_ZONES)
     hass.services.async_remove(DOMAIN, SERVICE_BOOST_ALL_ZONES)
     hass.services.async_remove(DOMAIN, SERVICE_SET_MODE)
+    hass.services.async_remove(DOMAIN, "set_default_manual_duration")
     hass.services.async_remove(DOMAIN, SERVICE_SET_MODE_ALL)
     hass.services.async_remove(DOMAIN, SERVICE_SET_WATER_HEATER_MODE)
     hass.services.async_remove(DOMAIN, SERVICE_ADD_METER_READING)

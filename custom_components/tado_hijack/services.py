@@ -262,12 +262,13 @@ async def async_setup_services(hass: HomeAssistant) -> None:  # noqa: C901
         for coord, zone_ids in coord_map.items():
             for zone_id in zone_ids:
                 await coord.client.set_zone_default_manual(zone_id)
+                # The write may have succeeded even if the readback fails.
+                coord._default_termination.pop(zone_id, None)
                 result = await coord.client.get_zone_default_overlay(zone_id)
                 if result.get("terminationCondition", {}).get("type") != "MANUAL":
                     raise ServiceValidationError(
                         f"Tado did not confirm MANUAL for zone {zone_id}"
                     )
-                coord._default_termination.pop(zone_id, None)
 
     async def handle_set_mode_all(call: ServiceCall) -> None:
         """Service to set a manual overlay for all heating/AC zones (batched)."""

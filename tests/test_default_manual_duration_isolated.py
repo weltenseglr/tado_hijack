@@ -49,11 +49,11 @@ class DefaultDurationTest(unittest.IsolatedAsyncioTestCase):
             )
         client.set_zone_default_manual.assert_not_awaited()
 
-    async def test_failed_readback_stops_and_keeps_cache(self):
+    async def test_failed_readback_stops_and_invalidates_cache(self):
         handler, client, coord = self._handler_for_zone("TADO_MODE")
         with self.assertRaisesRegex(ValueError, "did not confirm"):
             await handler(SimpleNamespace(data={"entity_id": ["climate.bad"]}))
-        self.assertIn(3, coord._default_termination)
+        self.assertNotIn(3, coord._default_termination)
         client.set_zone_default_manual.assert_awaited_once_with(3)
 
     async def test_verified_write_clears_cached_duration(self):

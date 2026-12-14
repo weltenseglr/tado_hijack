@@ -980,7 +980,7 @@ data:
 
 On Tado Classic, call `tado_hijack.set_default_manual_duration` with one or more room entities to set the default duration for changes made through a physical device or HomeKit to **Manual**. Those overrides stay active until the schedule is resumed. This changes the default for all device-initiated changes in the selected rooms, not only Home Assistant commands.
 
-The action uses the cloud API and reads each setting back after writing it. Rooms are updated sequentially; if a later request fails, earlier changes remain in effect. This action is not supported on Tado X. Scheduling and resuming schedules still require the cloud.
+The action uses the cloud API and reads each setting back after writing it, consuming two API requests per room. Rooms are updated sequentially; if a later request fails, earlier changes remain in effect. This action is not supported on Tado X. Scheduling and resuming schedules still require the cloud. The action does not itself provide offline scheduling or resume a schedule.
 
 ## Known Constraints
 

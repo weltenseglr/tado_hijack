@@ -22,6 +22,7 @@ from .const import (
     SERVICE_BOOST_ALL_ZONES,
     SERVICE_MANUAL_POLL,
     SERVICE_RESUME_ALL_SCHEDULES,
+    SERVICE_SET_DEFAULT_MANUAL_DURATION,
     SERVICE_SET_MODE,
     SERVICE_SET_MODE_ALL,
     SERVICE_SET_SCHEDULE,
@@ -250,7 +251,7 @@ async def async_setup_services(hass: HomeAssistant) -> None:  # noqa: C901
         if not entity_ids:
             raise ServiceValidationError("At least one zone entity is required")
         coord_map = _coord_zones_for_entities(
-            hass, entity_ids, "set_default_manual_duration"
+            hass, entity_ids, SERVICE_SET_DEFAULT_MANUAL_DURATION
         )
         requested = [entity_ids] if isinstance(entity_ids, str) else entity_ids
         if sum(len(zone_ids) for zone_ids in coord_map.values()) != len(requested):
@@ -261,9 +262,9 @@ async def async_setup_services(hass: HomeAssistant) -> None:  # noqa: C901
             )
         for coord, zone_ids in coord_map.items():
             for zone_id in zone_ids:
-                await coord.client.set_zone_default_manual(zone_id)
-                # The write may have succeeded even if the readback fails.
+                # Even a failed request can have reached Tado; avoid a stale cache.
                 coord._default_termination.pop(zone_id, None)
+                await coord.client.set_zone_default_manual(zone_id)
                 result = await coord.client.get_zone_default_overlay(zone_id)
                 if result.get("terminationCondition", {}).get("type") != "MANUAL":
                     raise ServiceValidationError(
@@ -437,7 +438,7 @@ async def async_setup_services(hass: HomeAssistant) -> None:  # noqa: C901
     hass.services.async_register(DOMAIN, SERVICE_BOOST_ALL_ZONES, handle_boost_all)
     hass.services.async_register(DOMAIN, SERVICE_SET_MODE, handle_set_mode)
     hass.services.async_register(
-        DOMAIN, "set_default_manual_duration", handle_set_default_manual_duration
+        DOMAIN, SERVICE_SET_DEFAULT_MANUAL_DURATION, handle_set_default_manual_duration
     )
     hass.services.async_register(DOMAIN, SERVICE_SET_MODE_ALL, handle_set_mode_all)
     hass.services.async_register(
@@ -502,7 +503,7 @@ async def async_unload_services(hass: HomeAssistant) -> None:
     hass.services.async_remove(DOMAIN, SERVICE_TURN_OFF_ALL_ZONES)
     hass.services.async_remove(DOMAIN, SERVICE_BOOST_ALL_ZONES)
     hass.services.async_remove(DOMAIN, SERVICE_SET_MODE)
-    hass.services.async_remove(DOMAIN, "set_default_manual_duration")
+    hass.services.async_remove(DOMAIN, SERVICE_SET_DEFAULT_MANUAL_DURATION)
     hass.services.async_remove(DOMAIN, SERVICE_SET_MODE_ALL)
     hass.services.async_remove(DOMAIN, SERVICE_SET_WATER_HEATER_MODE)
     hass.services.async_remove(DOMAIN, SERVICE_ADD_METER_READING)

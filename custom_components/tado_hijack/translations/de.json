@@ -1139,6 +1139,16 @@
           "description": "Wenn an, gelten die Blöcke auch bei Abwesenheit."
         }
       }
+    },
+    "set_default_manual_duration": {
+      "name": "Geräteänderungen bis zur Fortsetzung beibehalten",
+      "description": "Setzt die Standarddauer für Änderungen am Gerät und über HomeKit auf manuell. Benötigt die Tado-Classic-Cloud-API.",
+      "fields": {
+        "entity_id": {
+          "name": "Zonen-Entitäten",
+          "description": "Die zu ändernden Tado-Zonen. Die ausgewählten Räume werden nacheinander geändert und überprüft."
+        }
+      }
     }
   },
   "selector": {

@@ -1139,6 +1139,16 @@
           "description": "Když je zapnuto, bloky platí i v režimu mimo domov."
         }
       }
+    },
+    "set_default_manual_duration": {
+      "name": "Ponechat změny zařízení do obnovení plánu",
+      "description": "Nastaví výchozí dobu ručních změn na zařízení a přes HomeKit na ruční ukončení. Vyžaduje cloudové API Tado Classic.",
+      "fields": {
+        "entity_id": {
+          "name": "Entity zón",
+          "description": "Zóny Tado ke změně. Vybrané místnosti se upravují a ověřují postupně."
+        }
+      }
     }
   },
   "selector": {

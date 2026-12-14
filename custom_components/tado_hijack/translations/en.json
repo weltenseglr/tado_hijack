@@ -1139,6 +1139,16 @@
           "description": "When on, these blocks stay active even if the home is Away."
         }
       }
+    },
+    "set_default_manual_duration": {
+      "name": "Keep device overrides until resumed",
+      "description": "Set the default duration for physical device and HomeKit changes to manual. Requires the Tado Classic cloud API.",
+      "fields": {
+        "entity_id": {
+          "name": "Zone entities",
+          "description": "Tado zone entities to update. The selected rooms are written and verified sequentially."
+        }
+      }
     }
   },
   "selector": {
